@@ -28,8 +28,6 @@ VIOLET = "#FF6F91"
 BLUE = "#79D9A5"
 SAFFRON = "#FFC857"
 
-PHASE = 5.0  # seconds each phrase stays on screen
-
 # Two layouts: the wide banner, and a taller compact one served to narrow screens
 # through <picture media="(max-width: ...)"> so text stays legible on phones.
 LAYOUTS = {
@@ -42,46 +40,17 @@ LAYOUTS = {
 
 
 def _typing(phrases: list[str], x: int, y: int, size: int) -> tuple[str, str]:
-    char_w = size * 0.61  # monospace advance; padded below so wider fallbacks still fit
-    total = PHASE * len(phrases)
-    css, groups = [], []
-    for i, phrase in enumerate(phrases):
-        width = int(len(phrase) * char_w) + 16
-        start = i * PHASE / total * 100
-        typed = (i * PHASE + 1.6) / total * 100
-        hold = (i * PHASE + PHASE - 0.6) / total * 100
-        end = (i + 1) * PHASE / total * 100
-        if i == 0:
-            caret_start = "0% { transform: translateX(0); opacity: 1; } "
-        else:  # hidden until its phrase starts, so only one caret is ever visible
-            caret_start = (f"0%, {start - 0.01:.2f}% {{ transform: translateX(0); opacity: 0; }} "
-                           f"{start:.2f}% {{ transform: translateX(0); opacity: 1; }} ")
-        steps = max(len(phrase), 1)
-        css.append(
-            f"@keyframes type{i} {{ 0%, {start:.2f}% {{ width: 0; }} {typed:.2f}% {{ width: {width}px; }} "
-            f"{hold:.2f}% {{ width: {width}px; }} {end:.2f}%, 100% {{ width: 0; }} }}\n"
-            f"@keyframes caret{i} {{ {caret_start}"
-            f"{typed:.2f}% {{ transform: translateX({width - 12}px); }} {hold:.2f}% {{ transform: translateX({width - 12}px); opacity: 1; }} "
-            f"{end:.2f}% {{ transform: translateX(0); opacity: 0; }} 100% {{ opacity: 0; }} }}\n"
-            f"#clip{i} rect {{ animation: type{i} {total}s steps({steps}, end) infinite; }}\n"
-            f"#caret{i} {{ animation: caret{i} {total}s steps({steps}, end) infinite, blink 1s step-end infinite; }}\n"
-        )
-        groups.append(
-            f'<clipPath id="clip{i}"><rect x="{x}" y="{y - size}" width="0" height="{size + 10}"/></clipPath>'
-            f'<text x="{x}" y="{y}" clip-path="url(#clip{i})" font-family="{MONO}" font-size="{size}" fill="{TEXT}">{esc(phrase)}</text>'
-            f'<g id="caret{i}"><rect x="{x + 2}" y="{y - size + 3}" width="{max(6, size // 2 - 1)}" height="{size}" fill="{CYAN}" opacity="0.85"/></g>'
-        )
-    css.append("@keyframes blink { 50% { fill-opacity: 0; } }\n")
-    # Static fallback: with reduced motion only the first phrase is shown, fully typed.
-    first = int(len(phrases[0]) * char_w) + 16
-    css.append(
-        "@media (prefers-reduced-motion: reduce) { "
-        + " ".join(f"#clip{i} rect, #caret{i} {{ animation: none; }}" for i in range(len(phrases)))
-        + f" #clip0 rect {{ width: {first}px; }}"
-        + " ".join(f" #caret{i} {{ opacity: 0; }}" for i in range(len(phrases)))
-        + " }\n"
+    # Keep the line static and fully visible: GitHub's SVG sanitizer strips some
+    # clip-path animation rules, which otherwise caused all phrases to overlap.
+    phrase = phrases[0]
+    char_w = size * 0.61  # monospace advance; padded below for wider fallbacks
+    cursor_x = x + int(len(phrase) * char_w) + 7
+    css = "@keyframes blink { 50% { opacity: 0.15; } } .typing-cursor { animation: blink 1s step-end infinite; }\n"
+    svg = (
+        f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{TEXT}">{esc(phrase)}</text>'
+        f'<rect class="typing-cursor" x="{cursor_x}" y="{y - size + 3}" width="{max(6, size // 2 - 1)}" height="{size}" fill="{CYAN}"/>'
     )
-    return "".join(css), "".join(groups)
+    return css, svg
 
 
 def _pixel_rangoli(layout: str) -> str:
@@ -165,7 +134,7 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{BORDER}"/>
 <text x="{x}" y="{L["prompt"][0]}" font-family="{MONO}" font-size="{L["prompt"][1]}" fill="{MUTED}"><tspan fill="{CYAN}">~/</tspan>{esc(login)} <tspan fill="{FAINT}">$</tspan> whoami</text>
-<text x="{x - 3}" y="{L["name"][0]}" font-family="{DISPLAY}" font-size="{L["name"][1]}" font-weight="700" fill="{TEXT}">{esc(name)}</text>
+<text class="hero-name" x="{x - 3}" y="{L["name"][0]}" font-family="{DISPLAY}" font-size="{L["name"][1]}" font-weight="700" fill="{TEXT}">{esc(name)}<animate attributeName="fill" values="{TEXT};#FFD166;{TEXT}" dur="6s" repeatCount="indefinite"/></text>
 <text x="{x}" y="{L["role"][0]}" font-family="{SANS}" font-size="{L["role"][1]}" fill="{MUTED}">{esc(role)}</text>
 <text x="{x}" y="{ty}" font-family="{MONO}" font-size="{tsize}" fill="{VIOLET}">›</text>
 {type_svg}
