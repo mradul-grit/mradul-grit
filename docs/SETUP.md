@@ -23,7 +23,7 @@ Set `"leetcode": { "username": "<your handle>" }` in `profile.config.json`, push
 
 | To change | Edit | Then |
 | :--- | :--- | :--- |
-| Name, role, typing lines | `profile.config.json` | push; the workflow rebuilds the hero |
+| Name, role, typing lines | `profile.config.json` | run `python -m scripts.profile_cards.build --hero --out assets` and commit `assets/hero*.svg` |
 | Stack | `profile.config.json` | `python -m scripts.profile_cards.build --static` and commit `assets/stack*.svg` |
 | Featured repositories | `featured` in `profile.config.json` and the matching `<a><img>` lines in `README.md` | push; the workflow rebuilds the cards |
 | Quests (self-set goals) | `quests` in `profile.config.json` | push |
@@ -75,6 +75,6 @@ Everything here works as static images, so a separate site isn't needed. If you 
 ## Design notes
 
 * **Type.** Chakra Petch (headings and figures), IBM Plex Sans (text) and IBM Plex Mono (the hero's terminal lines), all under the SIL Open Font License. The fonts are subset to Latin and embedded in each SVG, because an image loaded through a README cannot fetch web fonts. They live in `assets/fonts/` with their license texts.
-* **Art direction.** A deep indigo canvas, saffron, peacock teal, gulabi and leaf green, with crisp tile textures and rangoli geometry. The SVG cards share the same display type, spacing, accessible descriptions and reduced-motion handling.
+* **Art direction.** Warm paper panels, ink-dark type, saffron, peacock teal, gulabi and leaf green. Crisp pixel geometry and rangoli motifs connect the masthead to the cards without competing with the data.
 * **Typography.** Chakra Petch for headings and figures, IBM Plex Sans for reading, and IBM Plex Mono for terminal details. The fonts are embedded so GitHub can display them from image assets.
-* **Skyline.** `scripts/render3d/skyline.py` builds one tower per day from the contribution calendar, with height on a square-root scale, and places the data in front of a stepped pixel rangoli sun. Cycles renders the scene on the CPU, and the color ramp follows the profile palette. To preview locally: `pip install bpy==5.2.3`, then `python scripts/render3d/skyline.py --data data.json --out skyline.webp`.
+* **Masthead.** `scripts/profile_cards/hero.py` builds the animated name, pixel skyline and rangoli as embedded SVG. The README uses the committed `assets/hero*.svg` files so the new header appears directly from `main`.

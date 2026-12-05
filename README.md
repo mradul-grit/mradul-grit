@@ -5,8 +5,8 @@
 -->
 
 <picture>
-  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/hero-compact.svg" />
-  <img src="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer. A warm paper-colored hero pairs an animated name with a colorful 3D pixel rangoli behind a real contribution skyline." />
+  <source media="(max-width: 600px)" srcset="assets/hero-compact.svg" />
+  <img src="assets/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer. A warm-paper banner pairs animated type with a bold pixel rangoli and decorative skyline." />
 </picture>
 
 <p align="center">
@@ -78,7 +78,7 @@ This is a personal progression system calculated from GitHub API data. Quests ar
 
 | Signal | XP |
 | :--- | ---: |
-| Contribution (up to 12 per day) | 3 |
+| Contribution (max 12 per day) | 3 |
 | Active contribution day | 5 |
 | Pull request opened | 20 |
 | Pull request review | 15 |
@@ -101,5 +101,5 @@ Each level requires `50 × level × (level − 1)` total XP. Read [the full prog
 <p align="center">
   <a href="https://github.com/mradul-grit?tab=repositories">Browse all repositories</a>&nbsp; · &nbsp;<a href="https://github.com/mradul-grit?tab=overview">View GitHub activity</a>
   <br />
-  <sub>Data cards refresh daily; the 3D contribution scene is rebuilt weekly.</sub>
+  <sub>Live data cards refresh daily; the profile artwork is generated from the repo’s SVG design system.</sub>
 </p>

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import base64
 
-from .theme import BG, BORDER, CYAN, DISPLAY, FAINT, GRID, MONO, MUTED, SANS, TEXT, VIOLET, esc, style_block
+from .theme import BG, BORDER, BLUE, CYAN, DISPLAY, FAINT, GRID, MONO, MUTED, PANEL_HI, SANS, SAFFRON, TEXT, VIOLET, esc, style_block
 
 PHASE = 5.0  # seconds each phrase stays on screen
 
@@ -71,6 +71,54 @@ def _typing(phrases: list[str], x: int, y: int, size: int) -> tuple[str, str]:
     return "".join(css), "".join(groups)
 
 
+def _pixel_rangoli(layout: str) -> str:
+    """Large stepped rangoli medallion, drawn as crisp colored pixels."""
+    W = LAYOUTS[layout]["w"]
+    if layout == "wide":
+        x, y, cell = W - 282, 30, 12
+    else:
+        x, y, cell = W - 242, 244, 10
+    rings = (SAFFRON, VIOLET, CYAN, BLUE, SAFFRON, CYAN, VIOLET)
+    cx, cy = x + 7.5 * cell, y + 7.5 * cell
+    out = [f'<circle cx="{cx}" cy="{cy}" r="{cell * 8.2}" fill="{PANEL_HI}" opacity="0.72"/>']
+    for row in range(-7, 8):
+        for col in range(-7, 8):
+            radius = abs(row) + abs(col)
+            color = rings[radius] if radius < len(rings) else None
+            if radius == 8 and (row == 0 or col == 0):
+                color = SAFFRON
+            if radius == 9 and abs(row) == abs(col):
+                color = VIOLET
+            if color:
+                out.append(
+                    f'<rect x="{x + (col + 7) * cell + 1}" y="{y + (row + 7) * cell + 1}" '
+                    f'width="{cell - 2}" height="{cell - 2}" fill="{color}" shape-rendering="crispEdges"/>'
+                )
+    return "".join(out)
+
+
+def _pixel_horizon(layout: str) -> str:
+    """Decorative pixel skyline used when the optional 3D render is unavailable."""
+    W, H = LAYOUTS[layout]["w"], LAYOUTS[layout]["h"]
+    heights = (42, 70, 54, 88, 62, 112, 76, 98, 52, 126, 68, 104, 58)
+    palette = (CYAN, BLUE, SAFFRON, VIOLET)
+    if layout == "wide":
+        x0, base, bw, gap, scale = 568, H - 30, 24, 16, 1
+    else:
+        x0, base, bw, gap, scale = 36, H - 28, 17, 10, 0.68
+    out = [f'<line x1="{x0 - 8}" y1="{base + 2}" x2="{W - 36}" y2="{base + 2}" stroke="{BORDER}" stroke-width="2"/>']
+    for i, height in enumerate(heights):
+        h = height * scale
+        x = x0 + i * (bw + gap)
+        y = base - h
+        color = palette[i % len(palette)]
+        out.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{h}" fill="{PANEL_HI}" stroke="{BORDER}"/>')
+        out.append(f'<rect x="{x}" y="{y}" width="{bw}" height="5" fill="{color}"/>')
+        if i % 3 == 1:
+            out.append(f'<rect x="{x + bw / 2 - 2}" y="{y - 7}" width="4" height="4" fill="{SAFFRON}" shape-rendering="crispEdges"/>')
+    return "".join(out)
+
+
 def render(name: str, login: str, role: str, phrases: list[str], layout: str = "wide",
            skyline: bytes | None = None, caption: str | None = None) -> str:
     L = LAYOUTS[layout]
@@ -80,12 +128,13 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     # A subtle tile grid gives the banner a pixel-art texture.
     grid = "".join(f'<path d="M{gx} 0V{H}"/>' for gx in range(0, W + 1, 16))
     grid += "".join(f'<path d="M0 {gy}H{W}"/>' for gy in range(0, H + 1, 16))
-    art = ""
+    art = _pixel_horizon(layout)
     if skyline:
         sx, sy, sw = L["sky"]
         sh = sw * 640 / 1400
         data = base64.b64encode(skyline).decode()
         art = f'<image x="{sx}" y="{sy}" width="{sw}" height="{sh:.0f}" href="data:image/webp;base64,{data}" mask="url(#skymask)"/>'
+    rangoli = _pixel_rangoli(layout)
     cap = ""
     if skyline and caption:
         cx, cy, anchor, csize = L["caption"]
@@ -99,6 +148,7 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
   <rect width="{W}" height="{H}" fill="{BG}"/>
   <g stroke="{GRID}" stroke-width="1" opacity="0.5">{grid}</g>
   {art}
+  <g shape-rendering="crispEdges">{rangoli}</g>
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{BORDER}"/>
 <text x="{x}" y="{L["prompt"][0]}" font-family="{MONO}" font-size="{L["prompt"][1]}" fill="{MUTED}"><tspan fill="{CYAN}">~/</tspan>{esc(login)} <tspan fill="{FAINT}">$</tspan> whoami</text>
