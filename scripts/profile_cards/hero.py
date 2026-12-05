@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import base64
 
-from .theme import BG, BORDER, CYAN, DISPLAY, FAINT, GRID, MONO, MUTED, SANS, TEXT, VIOLET, esc, style_block
+from .theme import BG, BORDER, CYAN, DISPLAY, FAINT, GRID, MONO, MUTED, SANS, SAFFRON, TEXT, VIOLET, esc, style_block
 
 PHASE = 5.0  # seconds each phrase stays on screen
 
@@ -77,8 +77,9 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     W, H, x = L["w"], L["h"], L["x"]
     ty, tsize = L["typing"]
     type_css, type_svg = _typing(phrases, x + int(tsize * 1.1), ty, tsize)
-    grid = "".join(f'<line x1="{gx}" y1="0" x2="{gx}" y2="{H}"/>' for gx in range(0, W + 1, 40))
-    grid += "".join(f'<line x1="0" y1="{gy}" x2="{W}" y2="{gy}"/>' for gy in range(0, H + 1, 40))
+    # A subtle tile grid gives the banner a pixel-art texture.
+    grid = "".join(f'<path d="M{gx} 0V{H}"/>' for gx in range(0, W + 1, 16))
+    grid += "".join(f'<path d="M0 {gy}H{W}"/>' for gy in range(0, H + 1, 16))
     art = ""
     if skyline:
         sx, sy, sw = L["sky"]
@@ -96,7 +97,14 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
             'x1="0" y1="0" x2="0" y2="1"><stop offset="0.36" stop-color="#000"/><stop offset="0.56" stop-color="#fff"/>')
     body = f"""<g clip-path="url(#frame)">
   <rect width="{W}" height="{H}" fill="{BG}"/>
-  <g stroke="{GRID}" stroke-width="1" opacity="0.6">{grid}</g>
+  <g stroke="{GRID}" stroke-width="1" opacity="0.5">{grid}</g>
+  <g opacity="0.72" shape-rendering="crispEdges">
+    <path d="M{W-116} 32h16v16h16v16h-16v16h-16V64h-16V48h16z" fill="{SAFFRON}"/>
+    <path d="M{W-116} 48h16v16h-16z" fill="{VIOLET}"/>
+    <path d="M{W-132} 48h16v16h-16zM{W-84} 48h16v16h-16zM{W-116} 16h16v16h-16zM{W-116} 80h16v16h-16z" fill="{CYAN}"/>
+    <path d="M{W-148} 32h16v16h-16zM{W-68} 32h16v16h-16zM{W-148} 80h16v16h-16zM{W-68} 80h16v16h-16z" fill="{VIOLET}"/>
+    <path d="M{W-116} 112h16v16h-16zM{W-132} 128h16v16h-16zM{W-100} 128h16v16h-16zM{W-116} 144h16v16h-16z" fill="{SAFFRON}"/>
+  </g>
   {art}
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{BORDER}"/>

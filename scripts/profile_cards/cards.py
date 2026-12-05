@@ -150,6 +150,32 @@ def activity(data: dict, prog: dict, compact: bool = False) -> str:
     return card(WIDE_W, ROW_H, "".join(body), "Contribution activity", "Contributions in the last 12 months", desc, _stamp(data))
 
 
+# --- Recent ---------------------------------------------------------------
+
+def recent(data: dict) -> str:
+    """A focused, ranked view of public repositories with commits in the last 30 days."""
+    width, height = WIDE_W, 184
+    rows = data.get("recent", [])[:5]
+    body = []
+    if not rows:
+        body.append(f'<text x="{PAD}" y="84" class="t muted" font-size="14">No recent public commits to display.</text>')
+    peak = max((int(row.get("commits", 0)) for row in rows), default=1) or 1
+    x0, bar_w = 205, width - PAD - 249
+    for i, row in enumerate(rows):
+        y = 66 + i * 22
+        name = row.get("name", "Repository")
+        name = name if len(name) < 27 else name[:26] + "…"
+        count = int(row.get("commits", 0))
+        body.append(f'<text x="{PAD}" y="{y + 11}" class="t" font-size="13">{esc(name)}</text>')
+        body.append(f'<rect x="{x0}" y="{y}" width="{bar_w}" height="12" rx="6" fill="{PANEL_HI}"/>')
+        body.append(f'<rect x="{x0}" y="{y}" width="{max(8, bar_w * count / peak):.1f}" height="12" rx="6" fill="{CYAN}"/>')
+        body.append(f'<text x="{width - PAD}" y="{y + 11}" text-anchor="end" class="num" font-size="13">{count}</text>')
+    desc = "Recent public commits by repository in the last 30 days: " + ", ".join(
+        f"{r.get('name', 'Repository')} {r.get('commits', 0)}" for r in rows
+    )
+    return card(width, height, "".join(body), "Recent GitHub activity", "Public commits · last 30 days", desc, _stamp(data))
+
+
 # --- Level -------------------------------------------------------------------
 
 def level(data: dict, prog: dict) -> str:

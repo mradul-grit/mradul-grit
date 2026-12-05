@@ -13,26 +13,27 @@ from functools import lru_cache
 from html import escape
 from pathlib import Path
 
-# Palette: one primary accent (cyan), one secondary (violet), one quiet support
-# (blue). Everything else is neutral so the accents stay meaningful.
-BG = "#0B0F17"
-PANEL = "#0F1522"
-PANEL_HI = "#141B2B"
-BORDER = "#1F2A3C"
-GRID = "#151D2C"
-TEXT = "#E6EDF3"
-MUTED = "#8B98A9"
-FAINT = "#77849A"  # 4.8:1 on PANEL, the floor for small text
-CYAN = "#22D3EE"
-VIOLET = "#A78BFA"
-BLUE = "#60A5FA"
-LOCKED = "#2A3446"
+# Palette: a deep indigo canvas with saffron, peacock teal, fuchsia, and leaf green.
+# The colors borrow from Indian folk art while keeping dashboard contrast crisp.
+BG = "#100C1D"
+PANEL = "#191328"
+PANEL_HI = "#241B37"
+BORDER = "#3B2A4E"
+GRID = "#271C37"
+TEXT = "#FFF5E6"
+MUTED = "#C6B6C9"
+FAINT = "#A99BB0"
+CYAN = "#25C6B7"       # peacock teal
+VIOLET = "#F05A9D"     # gulabi
+BLUE = "#78D6A5"       # leaf green
+SAFFRON = "#FFB02E"
+LOCKED = "#3A3048"
 
 # Tier colors for achievements. Muted metals, not saturated gold/silver clip art.
 TIERS = {
-    "bronze": "#C08457",
-    "silver": "#B8C4D6",
-    "gold": "#E8C268",
+    "bronze": "#D99052",
+    "silver": "#D9CBE2",
+    "gold": "#FFB02E",
 }
 
 # Type: Chakra Petch (angular, technical) for display and figures, IBM Plex Sans
@@ -56,7 +57,7 @@ CARD_W = 400
 WIDE_W = 804
 
 # Contribution heatmap ramp, from empty to most active.
-HEAT = ["#141B2B", "#0E3A4A", "#106379", "#1597AE", "#22D3EE"]
+HEAT = ["#241B37", "#155B5A", "#168B79", "#F08043", "#FFB02E"]
 
 
 def esc(value: object) -> str:

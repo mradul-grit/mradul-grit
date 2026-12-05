@@ -3,9 +3,9 @@
   "name": "Mradul Tripathi",
   "role": "AI & full-stack developer",
   "typing": [
-    "building multi-agent AI copilots for network ops",
-    "detecting change in satellite imagery with PyTorch",
-    "shipping full-stack apps with React and FastAPI"
+    "building multi-agent AI copilots",
+    "mapping satellite change with PyTorch",
+    "shipping full-stack apps with React"
   ],
   "stack": [
     {

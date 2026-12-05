@@ -43,6 +43,7 @@ def render_all(data: dict, config: dict, out: Path) -> list[str]:
         "languages.svg": lambda: cards.languages(data, prog, config.get("language_exclude")),
         "activity.svg": lambda: cards.activity(data, prog),
         "activity-compact.svg": lambda: cards.activity(data, prog, compact=True),
+        "recent.svg": lambda: cards.recent(data),
         "level.svg": lambda: cards.level(data, prog),
         "achievements.svg": lambda: cards.achievements(data, prog),
         "milestones.svg": lambda: cards.milestones(data, prog),
@@ -80,7 +81,7 @@ def fallback(out: Path, previous: Path | None, config: dict, reason: str) -> Non
         log("warning", f"GitHub data unavailable ({reason}); kept the previous snapshot.")
         return
     log("warning", f"GitHub data unavailable ({reason}) and no previous snapshot; writing placeholders.")
-    names = ["overview", "languages", "level", "achievements", "milestones", "quests"]
+    names = ["overview", "languages", "level", "achievements", "milestones", "quests", "recent"]
     for n in names:
         write(out, f"{n}.svg", cards.unavailable(n.title(), n.title(), "The scheduled refresh could not reach GitHub."))
     write(out, "activity.svg", cards.unavailable("Activity", "Activity", "The scheduled refresh could not reach GitHub.", cards.WIDE_W))
