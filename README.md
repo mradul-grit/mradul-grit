@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/hero-compact.svg" />
-  <img src="assets/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer. A midnight pixel-art banner pairs oversized animated type, a paper-plane cursor, glowing rangoli, and pixel skyline." />
+  <img src="assets/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer. A midnight pixel-art banner pairs oversized animated type with a glowing, colorful rangoli and pixel skyline." />
 </picture>
 
 <p align="center">
