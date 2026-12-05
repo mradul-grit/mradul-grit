@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import base64
 
-from .theme import BG, BORDER, CYAN, DISPLAY, FAINT, GRID, MONO, MUTED, SANS, SAFFRON, TEXT, VIOLET, esc, style_block
+from .theme import BG, BORDER, CYAN, DISPLAY, FAINT, GRID, MONO, MUTED, SANS, TEXT, VIOLET, esc, style_block
 
 PHASE = 5.0  # seconds each phrase stays on screen
 
@@ -71,26 +71,6 @@ def _typing(phrases: list[str], x: int, y: int, size: int) -> tuple[str, str]:
     return "".join(css), "".join(groups)
 
 
-def _pixel_rangoli(x: int, y: int, cell: int = 12) -> str:
-    """Small, symmetrical rangoli medallion built from crisp color tiles."""
-    rings = {0: SAFFRON, 1: VIOLET, 2: CYAN, 3: SAFFRON, 4: BLUE}
-    tiles = []
-    for row in range(-4, 5):
-        for col in range(-4, 5):
-            radius = abs(row) + abs(col)
-            color = rings.get(radius)
-            if radius == 5 and (row == 0 or col == 0):
-                color = VIOLET
-            if radius == 6 and abs(row) == abs(col):
-                color = SAFFRON
-            if color:
-                tiles.append(
-                    f'<rect x="{x + (col + 4) * cell}" y="{y + (row + 4) * cell}" '
-                    f'width="{cell}" height="{cell}" fill="{color}"/>'
-                )
-    return '<g shape-rendering="crispEdges" opacity="0.94">' + "".join(tiles) + "</g>"
-
-
 def render(name: str, login: str, role: str, phrases: list[str], layout: str = "wide",
            skyline: bytes | None = None, caption: str | None = None) -> str:
     L = LAYOUTS[layout]
@@ -110,7 +90,6 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     if skyline and caption:
         cx, cy, anchor, csize = L["caption"]
         cap = f'<text x="{cx}" y="{cy}" text-anchor="{anchor}" font-family="{SANS}" font-size="{csize}" fill="{FAINT}">{esc(caption)}</text>'
-    rangoli = _pixel_rangoli(W - 148, 16)
     # Wide: the text column sits left, so the image fades in from the left.
     # Compact: the image sits under the text, so it fades in from the top.
     fade = ('x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stop-color="#000"/><stop offset="0.7" stop-color="#fff"/>'
@@ -119,7 +98,6 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     body = f"""<g clip-path="url(#frame)">
   <rect width="{W}" height="{H}" fill="{BG}"/>
   <g stroke="{GRID}" stroke-width="1" opacity="0.5">{grid}</g>
-  {rangoli}
   {art}
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{BORDER}"/>

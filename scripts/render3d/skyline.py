@@ -5,7 +5,7 @@
 Each column is one day of the last 26 weeks of the real contribution calendar
 (data.json comes from `build --dump-data`). Height grows with the day's count
 on a square-root scale so one huge day doesn't flatten the rest. Empty days are
-flat dark tiles. The render has a transparent background so the hero SVG can
+ink-colored tiles. The render has a transparent background so the hero SVG can
 place it over its own backdrop.
 
 Needs the `bpy` package (Blender as a Python module). Cycles on the CPU, so it
@@ -25,7 +25,7 @@ PEACOCK = (0.08, 0.72, 0.64)
 SAFFRON = (1.0, 0.56, 0.12)
 GULABI = (0.92, 0.22, 0.52)
 LEAF = (0.28, 0.76, 0.48)
-TILE = (0.075, 0.055, 0.14)
+TILE = (0.18, 0.12, 0.20)
 WEEKS = 26  # keep in sync with SKYLINE_WEEKS in scripts/profile_cards/build.py (a test checks)
 STEP = 1.0  # grid pitch
 SIZE = 0.82  # column footprint
@@ -59,34 +59,27 @@ def material(name: str, color, strength: float, rough: float = 0.35):
     return mat
 
 
-def add_pixel_kite(name: str, cx: float, cy: float, cz: float, tile: float, colors) -> None:
-    """Add a floating Sankranti kite from crisp, emissive pixel tiles."""
-    for row in range(-2, 3):
-        reach = 2 - abs(row)
-        for col in range(-reach, reach + 1):
-            ring = abs(row) + abs(col)
-            color = colors[ring % len(colors)]
+def add_pixel_rangoli(cx: float, cy: float, cz: float, tile: float, colors) -> None:
+    """Build a floating stepped rangoli sun behind the contribution columns."""
+    ring_colors = [colors[0], colors[1], colors[2], colors[3], colors[2], colors[1], colors[0], colors[3]]
+    for row in range(-7, 8):
+        for col in range(-7, 8):
+            radius = abs(row) + abs(col)
+            color = ring_colors[radius] if radius < len(ring_colors) else None
+            if radius == 8 and (row == 0 or col == 0):
+                color = colors[0]
+            if color is None:
+                continue
             bpy.ops.mesh.primitive_cube_add(
                 size=1,
                 location=(cx + col * tile, cy, cz + row * tile),
             )
             pixel = bpy.context.active_object
-            pixel.name = f"{name} · pixel {row + 2}-{col + 2}"
-            pixel.scale = (tile * 0.9, tile * 0.34, tile * 0.9)
+            pixel.name = f"rangoli · tile {row + 7}-{col + 7}"
+            pixel.scale = (tile * 0.92, tile * 0.22, tile * 0.92)
             pixel.data.materials.append(color)
-            bevel = pixel.modifiers.new("soft pixel edge", "BEVEL")
-            bevel.width, bevel.segments = tile * 0.04, 1
-
-    # A short stepped tail makes the kite read clearly at README image size.
-    for i in range(4):
-        bpy.ops.mesh.primitive_cube_add(
-            size=1,
-            location=(cx + (0.12 if i % 2 else -0.12), cy, cz - tile * (3.0 + i * 0.72)),
-        )
-        pixel = bpy.context.active_object
-        pixel.name = f"{name} · tail {i + 1}"
-        pixel.scale = (tile * 0.46, tile * 0.22, tile * 0.46)
-        pixel.data.materials.append(colors[(i + 1) % len(colors)])
+            bevel = pixel.modifiers.new("crisp tile edge", "BEVEL")
+            bevel.width, bevel.segments = tile * 0.025, 1
 
 
 def build_scene(grid: list[tuple[int, int, int]]) -> None:
@@ -122,23 +115,21 @@ def build_scene(grid: list[tuple[int, int, int]]) -> None:
         bev = ob.modifiers.new("bevel", "BEVEL")
         bev.width, bev.segments = 0.04, 2
 
-    # Add a few Indian festival kites above the contribution tiles. Their
-    # saffron, peacock and gulabi pixels give the hero a joyful focal detail.
-    kite_colors = [
-        material("kite_peacock", PEACOCK, 0.5),
-        material("kite_saffron", SAFFRON, 0.55),
-        material("kite_gulabi", GULABI, 0.5),
-        material("kite_leaf", LEAF, 0.45),
+    # The contribution bars now sit in front of a single pixel rangoli sun.
+    # The emblem is the focal point; the columns remain the accurate data layer.
+    rangoli_colors = [
+        material("rangoli_saffron", SAFFRON, 0.62),
+        material("rangoli_gulabi", GULABI, 0.58),
+        material("rangoli_peacock", PEACOCK, 0.52),
+        material("rangoli_leaf", LEAF, 0.50),
     ]
-    add_pixel_kite("sankranti_kite_left", -7.5, 0.0, 6.8, 0.22, kite_colors)
-    add_pixel_kite("sankranti_kite_right", 7.0, 0.0, 7.5, 0.22, kite_colors[1:] + kite_colors[:1])
-    add_pixel_kite("sankranti_kite_center", 1.0, 1.2, 8.0, 0.16, kite_colors[2:] + kite_colors[:2])
+    add_pixel_rangoli(-1.5, 3.8, 5.4, 0.20, rangoli_colors)
 
     # Base plate catches the glow.
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
     plate = bpy.context.active_object
     plate.scale = (cols * STEP + 2, 7 * STEP + 2, 1)
-    plate.data.materials.append(material("plate", (0.03, 0.04, 0.07), 0.0, 0.25))
+    plate.data.materials.append(material("plate", (0.12, 0.075, 0.16), 0.0, 0.25))
 
     # Camera: orthographic, so all 53 weeks stay the same size and the whole
     # year fits the frame. Viewed from the front-right, oldest weeks at the left.
@@ -155,9 +146,9 @@ def build_scene(grid: list[tuple[int, int, int]]) -> None:
     track.target, track.track_axis, track.up_axis = target, "TRACK_NEGATIVE_Z", "UP_Y"
     scene.camera = cam
 
-    # Warm key light and a gulabi rim; the emissive columns carry the palette.
-    for name, loc, energy, color in [("key", (12, -20, 30), 900, (0.75, 0.9, 1.0)),
-                                     ("rim", (-30, 14, 12), 700, GULABI)]:
+    # Warm key light and a peacock rim reveal the bright pigment palette.
+    for name, loc, energy, color in [("key", (12, -20, 30), 900, (1.0, 0.78, 0.52)),
+                                     ("rim", (-30, 14, 12), 700, PEACOCK)]:
         light = bpy.data.lights.new(name, "AREA")
         light.energy, light.color, light.size = energy, color, 12
         ob = bpy.data.objects.new(name, light)
@@ -168,7 +159,7 @@ def build_scene(grid: list[tuple[int, int, int]]) -> None:
 
     world = bpy.data.worlds.new("world")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.035, 0.018, 0.065, 1)
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.24, 0.16, 0.10, 1)
     scene.world = world
 
 
