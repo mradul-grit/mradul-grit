@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/hero-compact.svg" />
-  <img src="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer, building multi-agent AI copilots, satellite change detection, and full-stack apps. A colorful pixel rangoli accents a contribution skyline." />
+  <img src="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer, building multi-agent AI copilots, satellite change detection, and full-stack apps. Pixel rangoli and bright festival kites accent the contribution skyline." />
 </picture>
 
 <p align="center">

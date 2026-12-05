@@ -59,6 +59,36 @@ def material(name: str, color, strength: float, rough: float = 0.35):
     return mat
 
 
+def add_pixel_kite(name: str, cx: float, cy: float, cz: float, tile: float, colors) -> None:
+    """Add a floating Sankranti kite from crisp, emissive pixel tiles."""
+    for row in range(-2, 3):
+        reach = 2 - abs(row)
+        for col in range(-reach, reach + 1):
+            ring = abs(row) + abs(col)
+            color = colors[ring % len(colors)]
+            bpy.ops.mesh.primitive_cube_add(
+                size=1,
+                location=(cx + col * tile, cy, cz + row * tile),
+            )
+            pixel = bpy.context.active_object
+            pixel.name = f"{name} · pixel {row + 2}-{col + 2}"
+            pixel.scale = (tile * 0.9, tile * 0.34, tile * 0.9)
+            pixel.data.materials.append(color)
+            bevel = pixel.modifiers.new("soft pixel edge", "BEVEL")
+            bevel.width, bevel.segments = tile * 0.04, 1
+
+    # A short stepped tail makes the kite read clearly at README image size.
+    for i in range(4):
+        bpy.ops.mesh.primitive_cube_add(
+            size=1,
+            location=(cx + (0.12 if i % 2 else -0.12), cy, cz - tile * (3.0 + i * 0.72)),
+        )
+        pixel = bpy.context.active_object
+        pixel.name = f"{name} · tail {i + 1}"
+        pixel.scale = (tile * 0.46, tile * 0.22, tile * 0.46)
+        pixel.data.materials.append(colors[(i + 1) % len(colors)])
+
+
 def build_scene(grid: list[tuple[int, int, int]]) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -91,6 +121,18 @@ def build_scene(grid: list[tuple[int, int, int]]) -> None:
         ob.data.materials.append(mat)
         bev = ob.modifiers.new("bevel", "BEVEL")
         bev.width, bev.segments = 0.04, 2
+
+    # Add a few Indian festival kites above the contribution tiles. Their
+    # saffron, peacock and gulabi pixels give the hero a joyful focal detail.
+    kite_colors = [
+        material("kite_peacock", PEACOCK, 0.5),
+        material("kite_saffron", SAFFRON, 0.55),
+        material("kite_gulabi", GULABI, 0.5),
+        material("kite_leaf", LEAF, 0.45),
+    ]
+    add_pixel_kite("sankranti_kite_left", -7.5, 0.0, 6.8, 0.22, kite_colors)
+    add_pixel_kite("sankranti_kite_right", 7.0, 0.0, 7.5, 0.22, kite_colors[1:] + kite_colors[:1])
+    add_pixel_kite("sankranti_kite_center", 1.0, 1.2, 8.0, 0.16, kite_colors[2:] + kite_colors[:2])
 
     # Base plate catches the glow.
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
