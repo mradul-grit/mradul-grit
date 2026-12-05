@@ -1,10 +1,12 @@
 """Hero banner with large animated type, pixel skyline, and rangoli artwork.
 
-The masthead stays vector-native so GitHub's SVG proxy can render it crisply.
-The optional Blender render remains available to the workflow for other outputs.
+When the optional Blender render is supplied, it is embedded as a data URI so
+the image remains self-contained when GitHub loads the SVG.
 """
 
 from __future__ import annotations
+
+import base64
 
 from .theme import BLUE, CYAN, DISPLAY, FAINT, MONO, SANS, esc, style_block
 
@@ -104,8 +106,20 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     grid = "".join(f'<path d="M{gx} 0V{H}"/>' for gx in range(0, W + 1, 16))
     grid += "".join(f'<path d="M0 {gy}H{W}"/>' for gy in range(0, H + 1, 16))
     art = _pixel_horizon(layout)
-    # Keep the skyline native to SVG; GitHub drops embedded WebP images.
+    if skyline:
+        sx, sy, sw = L["sky"]
+        sh = sw * 640 / 1400
+        data = base64.b64encode(skyline).decode()
+        art = f'<image x="{sx}" y="{sy}" width="{sw}" height="{sh:.0f}" href="data:image/webp;base64,{data}" mask="url(#skymask)"/>'
     rangoli = _pixel_rangoli(layout)
+    cap = ""
+    if skyline and caption:
+        cx, cy, anchor, csize = L["caption"]
+        cap = f'<text x="{cx}" y="{cy}" text-anchor="{anchor}" font-family="{SANS}" font-size="{csize}" fill="{FAINT}">{esc(caption)}</text>'
+    # Wide text fades in from the left; compact artwork starts below the text.
+    fade = ('x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stop-color="#000"/><stop offset="0.7" stop-color="#fff"/>'
+            if layout == "wide" else
+            'x1="0" y1="0" x2="0" y2="1"><stop offset="0.36" stop-color="#000"/><stop offset="0.56" stop-color="#fff"/>')
     body = f"""<g clip-path="url(#frame)">
   <rect width="{W}" height="{H}" fill="{BG}"/>
   <g stroke="{GRID}" stroke-width="1" opacity="0.5">{grid}</g>
@@ -118,10 +132,12 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 <text x="{x}" y="{L["role"][0]}" font-family="{SANS}" font-size="{L["role"][1]}" fill="{MUTED}">{esc(role)}</text>
 <text x="{x}" y="{ty}" font-family="{MONO}" font-size="{tsize}" fill="{VIOLET}">›</text>
 {type_svg}
-<rect x="{x}" y="{L["rule"]}" width="48" height="3" fill="{CYAN}"/>"""
+<rect x="{x}" y="{L["rule"]}" width="48" height="3" fill="{CYAN}"/>
+{cap}"""
+    sky_desc = f" {caption}" if skyline and caption else ""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">
 <title id="title">{esc(name)}</title>
-<desc id="desc">{esc(name)}, {esc(role)}. {esc(' / '.join(phrases))}. Pixel skyline and rangoli artwork.</desc>
+<desc id="desc">{esc(name)}, {esc(role)}. {esc(' / '.join(phrases))}.{esc(sky_desc)}</desc>
 {style_block(body + 'class="m "')}
 <style>
 {type_css}
@@ -134,6 +150,8 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 @media (prefers-reduced-motion: reduce) {{ .hero-name, .tower-cap, .rangoli-pulse, .typing-cursor {{ animation: none; }} }}
 </style>
 <defs>
+  <linearGradient id="skyfade" {fade}></linearGradient>
+  <mask id="skymask"><rect width="{W}" height="{H}" fill="url(#skyfade)"/></mask>
   <clipPath id="frame"><rect width="{W}" height="{H}" rx="16"/></clipPath>
 </defs>
 {body}

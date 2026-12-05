@@ -1,8 +1,8 @@
 """Design tokens and small SVG helpers shared by every generated card.
 
-All cards are self-contained warm-paper panels (their own background), so they
-read the same on GitHub's light and dark themes. Only system fonts are used: an SVG
-loaded through <img> cannot fetch web fonts.
+All cards use the profile's dark pixel-bazaar theme, with their own backgrounds
+and high-contrast folk pigments. Only system fonts are used: an SVG loaded
+through <img> cannot fetch web fonts.
 """
 
 from __future__ import annotations
@@ -13,27 +13,26 @@ from functools import lru_cache
 from html import escape
 from pathlib import Path
 
-# Palette: warm handmade-paper panels, ink-dark type, and high-contrast folk pigments.
-# This light palette keeps the profile bright while the saturated accents carry the art.
-BG = "#FFF7E8"
-PANEL = "#FFFCF5"
-PANEL_HI = "#F1E5D1"
-BORDER = "#D9C7A7"
-GRID = "#E9DCC6"
-TEXT = "#271B32"
-MUTED = "#57485D"
-FAINT = "#6D5E72"
-CYAN = "#007C75"       # peacock teal
-VIOLET = "#A92E61"     # gulabi
-BLUE = "#267448"       # leaf green
-SAFFRON = "#A45108"
-LOCKED = "#D5C8B4"
+# Palette: midnight indigo surfaces, warm text, and bright folk pigments.
+BG = "#090F1A"
+PANEL = "#111B2A"
+PANEL_HI = "#1B2A3D"
+BORDER = "#35475D"
+GRID = "#1A293B"
+TEXT = "#F7F2E8"
+MUTED = "#C2CDDC"
+FAINT = "#91A4BC"
+CYAN = "#39D7D0"       # peacock teal
+VIOLET = "#FF6F91"     # gulabi
+BLUE = "#79D9A5"       # leaf green
+SAFFRON = "#FFC857"
+LOCKED = "#34465B"
 
 # Tier colors for achievements. Muted metals, not saturated gold/silver clip art.
 TIERS = {
-    "bronze": "#98502C",
-    "silver": "#746777",
-    "gold": "#A45C08",
+    "bronze": "#D69370",
+    "silver": "#B4C0D2",
+    "gold": "#FFD166",
 }
 
 # Type: Chakra Petch (angular, technical) for display and figures, IBM Plex Sans
@@ -57,7 +56,7 @@ CARD_W = 400
 WIDE_W = 804
 
 # Contribution heatmap ramp, from empty to most active.
-HEAT = ["#F1E8DB", "#D5E9D9", "#9ACFA9", "#4A9B78", "#08766D"]
+HEAT = ["#172436", "#1E454D", "#176F70", "#25A58F", "#76E2B1"]
 
 
 def esc(value: object) -> str:

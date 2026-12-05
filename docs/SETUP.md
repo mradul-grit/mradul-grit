@@ -75,6 +75,6 @@ Everything here works as static images, so a separate site isn't needed. If you 
 ## Design notes
 
 * **Type.** Chakra Petch (headings and figures), IBM Plex Sans (text) and IBM Plex Mono (the hero's terminal lines), all under the SIL Open Font License. The fonts are subset to Latin and embedded in each SVG, because an image loaded through a README cannot fetch web fonts. They live in `assets/fonts/` with their license texts.
-* **Art direction.** Warm paper panels, ink-dark type, saffron, peacock teal, gulabi and leaf green. Crisp pixel geometry and rangoli motifs connect the masthead to the cards without competing with the data.
+* **Art direction.** Midnight indigo panels, warm high-contrast type, saffron, peacock teal, gulabi and leaf green. Crisp pixel geometry and rangoli motifs connect the masthead to the cards without competing with the data.
 * **Typography.** Chakra Petch for headings and figures, IBM Plex Sans for reading, and IBM Plex Mono for terminal details. The fonts are embedded so GitHub can display them from image assets.
 * **Masthead.** `scripts/profile_cards/hero.py` builds the animated name, pixel skyline and rangoli as embedded SVG. The README uses the committed `assets/hero*.svg` files so the new header appears directly from `main`.
