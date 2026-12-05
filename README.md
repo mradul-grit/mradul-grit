@@ -53,6 +53,14 @@ I build practical AI systems and full-stack products, with a focus on clear inte
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/snake.svg" />
+    <img src="https://raw.githubusercontent.com/mradul-grit/mradul-grit/output/snake.svg" width="100%" alt="Animated pixel snake crossing the colorful contribution grid" />
+  </picture>
+</p>
+
 ## Progress & milestones
 
 <p align="center">
