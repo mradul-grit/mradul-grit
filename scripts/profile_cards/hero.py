@@ -1,17 +1,10 @@
-"""Hero banner: name, role, typing line, and the Blender-rendered contribution skyline.
+"""Hero banner with large animated type, pixel skyline, and rangoli artwork.
 
-The workflow renders the skyline (scripts/render3d/skyline.py) and calls
-`build --hero` to embed it here as a data URI: an SVG loaded through <img>
-cannot fetch other files. Without a skyline the hero still renders, just
-without the 3D image.
-
-The typing effect is pure CSS inside the SVG (clip-path width animated with
-steps()), so it works through GitHub's image proxy without any JavaScript.
+The masthead stays vector-native so GitHub's SVG proxy can render it crisply.
+The optional Blender render remains available to the workflow for other outputs.
 """
 
 from __future__ import annotations
-
-import base64
 
 from .theme import BLUE, CYAN, DISPLAY, FAINT, MONO, SANS, esc, style_block
 
@@ -95,7 +88,7 @@ def _pixel_horizon(layout: str) -> str:
         y = base - h
         color = palette[i % len(palette)]
         out.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{h}" fill="{PANEL_HI}" stroke="{BORDER}"/>')
-        out.append(f'<rect x="{x}" y="{y}" width="{bw}" height="5" fill="{color}"/>')
+        out.append(f'<rect class="tower-cap" x="{x}" y="{y}" width="{bw}" height="5" fill="{color}"/>')
         if i % 3 == 1:
             out.append(f'<rect x="{x + bw / 2 - 2}" y="{y - 7}" width="4" height="4" fill="{SAFFRON}" shape-rendering="crispEdges"/>')
     return "".join(out)
@@ -111,21 +104,8 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     grid = "".join(f'<path d="M{gx} 0V{H}"/>' for gx in range(0, W + 1, 16))
     grid += "".join(f'<path d="M0 {gy}H{W}"/>' for gy in range(0, H + 1, 16))
     art = _pixel_horizon(layout)
-    if skyline:
-        sx, sy, sw = L["sky"]
-        sh = sw * 640 / 1400
-        data = base64.b64encode(skyline).decode()
-        art = f'<image x="{sx}" y="{sy}" width="{sw}" height="{sh:.0f}" href="data:image/webp;base64,{data}" mask="url(#skymask)"/>'
+    # Keep the skyline native to SVG; GitHub drops embedded WebP images.
     rangoli = _pixel_rangoli(layout)
-    cap = ""
-    if skyline and caption:
-        cx, cy, anchor, csize = L["caption"]
-        cap = f'<text x="{cx}" y="{cy}" text-anchor="{anchor}" font-family="{SANS}" font-size="{csize}" fill="{FAINT}">{esc(caption)}</text>'
-    # Wide: the text column sits left, so the image fades in from the left.
-    # Compact: the image sits under the text, so it fades in from the top.
-    fade = ('x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stop-color="#000"/><stop offset="0.7" stop-color="#fff"/>'
-            if layout == "wide" else
-            'x1="0" y1="0" x2="0" y2="1"><stop offset="0.36" stop-color="#000"/><stop offset="0.56" stop-color="#fff"/>')
     body = f"""<g clip-path="url(#frame)">
   <rect width="{W}" height="{H}" fill="{BG}"/>
   <g stroke="{GRID}" stroke-width="1" opacity="0.5">{grid}</g>
@@ -138,24 +118,22 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 <text x="{x}" y="{L["role"][0]}" font-family="{SANS}" font-size="{L["role"][1]}" fill="{MUTED}">{esc(role)}</text>
 <text x="{x}" y="{ty}" font-family="{MONO}" font-size="{tsize}" fill="{VIOLET}">›</text>
 {type_svg}
-<rect x="{x}" y="{L["rule"]}" width="48" height="3" fill="{CYAN}"/>
-{cap}"""
-    sky_desc = f" {caption}" if skyline and caption else ""
+<rect x="{x}" y="{L["rule"]}" width="48" height="3" fill="{CYAN}"/>"""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">
 <title id="title">{esc(name)}</title>
-<desc id="desc">{esc(name)}, {esc(role)}. {esc(' / '.join(phrases))}.{esc(sky_desc)}</desc>
+<desc id="desc">{esc(name)}, {esc(role)}. {esc(' / '.join(phrases))}. Pixel skyline and rangoli artwork.</desc>
 {style_block(body + 'class="m "')}
 <style>
 {type_css}
 @keyframes headlineGlow {{ 0%, 100% {{ fill: {TEXT}; }} 50% {{ fill: #FFD166; }} }}
 .hero-name {{ animation: headlineGlow 6s ease-in-out infinite; }}
+@keyframes towerPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: .55; }} }}
+.tower-cap {{ animation: towerPulse 2.4s ease-in-out infinite; }}
 @keyframes rangoliPulse {{ 0%, 100% {{ opacity: .78; }} 50% {{ opacity: 1; }} }}
 .rangoli-pulse {{ animation: rangoliPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }}
-@media (prefers-reduced-motion: reduce) {{ .rangoli-pulse {{ animation: none; }} }}
+@media (prefers-reduced-motion: reduce) {{ .hero-name, .tower-cap, .rangoli-pulse, .typing-cursor {{ animation: none; }} }}
 </style>
 <defs>
-  <linearGradient id="skyfade" {fade}</linearGradient>
-  <mask id="skymask"><rect width="{W}" height="{H}" fill="url(#skyfade)"/></mask>
   <clipPath id="frame"><rect width="{W}" height="{H}" rx="16"/></clipPath>
 </defs>
 {body}
