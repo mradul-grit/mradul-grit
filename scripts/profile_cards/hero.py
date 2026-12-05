@@ -39,11 +39,21 @@ def _typing(phrases: list[str], x: int, y: int, size: int) -> tuple[str, str]:
     # clip-path animation rules, which otherwise caused all phrases to overlap.
     phrase = phrases[0]
     char_w = size * 0.61  # monospace advance; padded below for wider fallbacks
-    cursor_x = x + int(len(phrase) * char_w) + 7
-    css = "@keyframes blink { 50% { opacity: 0.15; } } .typing-cursor { animation: blink 1s step-end infinite; }\n"
+    plane_x = x + int(len(phrase) * char_w) + 7
+    plane_y = y - size + 2
+    css = (
+        "@keyframes planeFlight { 0%, 100% { transform: translate(0, 0) rotate(0deg); } "
+        "50% { transform: translate(4px, -3px) rotate(-5deg); } } "
+        ".paper-plane { animation: planeFlight 1.8s ease-in-out infinite; "
+        "transform-box: fill-box; transform-origin: center; }\n"
+    )
     svg = (
         f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{TEXT}">{esc(phrase)}</text>'
-        f'<rect class="typing-cursor" x="{cursor_x}" y="{y - size + 3}" width="{max(6, size // 2 - 1)}" height="{size}" fill="{CYAN}"/>'
+        f'<g transform="translate({plane_x} {plane_y})" aria-label="Paper plane cursor">'
+        f'<g class="paper-plane" shape-rendering="crispEdges">'
+        f'<path d="M1 7 26 1 18 22 12 14 1 7Z" fill="{SAFFRON}" stroke="{TEXT}" stroke-width="1.5" stroke-linejoin="miter"/>'
+        f'<path d="m12 14 14-13-9 17" fill="none" stroke="{CYAN}" stroke-width="1.5" stroke-linejoin="miter"/>'
+        f'</g></g>'
     )
     return css, svg
 
@@ -147,7 +157,7 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 .tower-cap {{ animation: towerPulse 2.4s ease-in-out infinite; }}
 @keyframes rangoliPulse {{ 0%, 100% {{ opacity: .78; }} 50% {{ opacity: 1; }} }}
 .rangoli-pulse {{ animation: rangoliPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }}
-@media (prefers-reduced-motion: reduce) {{ .hero-name, .tower-cap, .rangoli-pulse, .typing-cursor {{ animation: none; }} }}
+@media (prefers-reduced-motion: reduce) {{ .hero-name, .tower-cap, .rangoli-pulse, .paper-plane {{ animation: none; }} }}
 </style>
 <defs>
   <linearGradient id="skyfade" {fade}></linearGradient>
