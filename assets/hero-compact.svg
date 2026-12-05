@@ -19,6 +19,8 @@
 <style>
 @keyframes blink { 50% { opacity: 0.15; } } .typing-cursor { animation: blink 1s step-end infinite; }
 
+@keyframes headlineGlow { 0%, 100% { fill: #FFF4D6; } 50% { fill: #FFD166; } }
+.hero-name { animation: headlineGlow 6s ease-in-out infinite; }
 @keyframes rangoliPulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 .rangoli-pulse { animation: rangoliPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .rangoli-pulse { animation: none; } }
@@ -36,7 +38,7 @@
 </g>
 <rect x="0.5" y="0.5" width="639" height="559" rx="16" fill="none" stroke="#26364B"/>
 <text x="36" y="64" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" fill="#B8C7DA"><tspan fill="#39D7D0">~/</tspan>mradul-grit <tspan fill="#91A5BE">$</tspan> whoami</text>
-<text class="hero-name" x="33" y="128" font-family="'Chakra Petch','Segoe UI',Helvetica,Arial,sans-serif" font-size="60" font-weight="700" fill="#FFF4D6">Mradul Tripathi<animate attributeName="fill" values="#FFF4D6;#FFD166;#FFF4D6" dur="6s" repeatCount="indefinite"/></text>
+<text class="hero-name" x="33" y="128" font-family="'Chakra Petch','Segoe UI',Helvetica,Arial,sans-serif" font-size="60" font-weight="700" fill="#FFF4D6">Mradul Tripathi</text>
 <text x="36" y="169" font-family="'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#B8C7DA">AI &amp; full-stack developer</text>
 <text x="36" y="207" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" fill="#FF6F91">›</text>
 <text x="58" y="207" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" fill="#FFF4D6">building multi-agent AI copilots</text><rect class="typing-cursor" x="455" y="190" width="9" height="20" fill="#39D7D0"/>

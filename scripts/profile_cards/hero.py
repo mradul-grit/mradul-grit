@@ -134,7 +134,7 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{BORDER}"/>
 <text x="{x}" y="{L["prompt"][0]}" font-family="{MONO}" font-size="{L["prompt"][1]}" fill="{MUTED}"><tspan fill="{CYAN}">~/</tspan>{esc(login)} <tspan fill="{FAINT}">$</tspan> whoami</text>
-<text class="hero-name" x="{x - 3}" y="{L["name"][0]}" font-family="{DISPLAY}" font-size="{L["name"][1]}" font-weight="700" fill="{TEXT}">{esc(name)}<animate attributeName="fill" values="{TEXT};#FFD166;{TEXT}" dur="6s" repeatCount="indefinite"/></text>
+<text class="hero-name" x="{x - 3}" y="{L["name"][0]}" font-family="{DISPLAY}" font-size="{L["name"][1]}" font-weight="700" fill="{TEXT}">{esc(name)}</text>
 <text x="{x}" y="{L["role"][0]}" font-family="{SANS}" font-size="{L["role"][1]}" fill="{MUTED}">{esc(role)}</text>
 <text x="{x}" y="{ty}" font-family="{MONO}" font-size="{tsize}" fill="{VIOLET}">›</text>
 {type_svg}
@@ -147,6 +147,8 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 {style_block(body + 'class="m "')}
 <style>
 {type_css}
+@keyframes headlineGlow {{ 0%, 100% {{ fill: {TEXT}; }} 50% {{ fill: #FFD166; }} }}
+.hero-name {{ animation: headlineGlow 6s ease-in-out infinite; }}
 @keyframes rangoliPulse {{ 0%, 100% {{ opacity: .78; }} 50% {{ opacity: 1; }} }}
 .rangoli-pulse {{ animation: rangoliPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }}
 @media (prefers-reduced-motion: reduce) {{ .rangoli-pulse {{ animation: none; }} }}
