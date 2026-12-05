@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/hero-compact.svg" />
-  <img src="assets/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer. A warm-paper banner pairs animated type with a bold pixel rangoli and decorative skyline." />
+  <img src="assets/hero.svg" width="100%" alt="Mradul Tripathi, AI and full-stack developer. A midnight pixel-art banner pairs oversized animated type with a glowing, colorful rangoli and contribution skyline." />
 </picture>
 
 <p align="center">
@@ -18,8 +18,8 @@
 I build AI systems and full-stack products, from multi-agent copilots to computer-vision tools and practical web apps. This page is a live portfolio: project cards, language mix, contribution patterns, and progress are refreshed from public GitHub data.
 
 <p>
-  <img src="https://img.shields.io/badge/FOCUS-AI%20%26%20FULL--STACK-FFF7E8?style=for-the-badge&labelColor=271B32&color=007C75" alt="Focus: AI and full-stack development" />
-  <img src="https://img.shields.io/badge/BUILDING-MULTI--AGENT%20SYSTEMS-FFF7E8?style=for-the-badge&labelColor=271B32&color=A92E61" alt="Building multi-agent systems" />
+  <img src="https://img.shields.io/badge/FOCUS-AI%20%26%20FULL--STACK-080D18?style=for-the-badge&labelColor=26364B&color=39D7D0" alt="Focus: AI and full-stack development" />
+  <img src="https://img.shields.io/badge/BUILDING-MULTI--AGENT%20SYSTEMS-080D18?style=for-the-badge&labelColor=26364B&color=FF6F91" alt="Building multi-agent systems" />
 </p>
 
 ## Snapshot

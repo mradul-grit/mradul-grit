@@ -13,7 +13,20 @@ from __future__ import annotations
 
 import base64
 
-from .theme import BG, BORDER, BLUE, CYAN, DISPLAY, FAINT, GRID, MONO, MUTED, PANEL_HI, SANS, SAFFRON, TEXT, VIOLET, esc, style_block
+from .theme import BLUE, CYAN, DISPLAY, FAINT, MONO, SANS, esc, style_block
+
+# The hero is a night-time pixel bazaar, distinct from the light data cards below.
+BG = "#080D18"
+BORDER = "#26364B"
+GRID = "#162235"
+TEXT = "#FFF4D6"
+MUTED = "#B8C7DA"
+FAINT = "#91A5BE"
+PANEL_HI = "#142238"
+CYAN = "#39D7D0"
+VIOLET = "#FF6F91"
+BLUE = "#79D9A5"
+SAFFRON = "#FFC857"
 
 PHASE = 5.0  # seconds each phrase stays on screen
 
@@ -21,9 +34,9 @@ PHASE = 5.0  # seconds each phrase stays on screen
 # through <picture media="(max-width: ...)"> so text stays legible on phones.
 LAYOUTS = {
     # sky = (x, y, width) of the skyline image; its aspect ratio is fixed by the render (1400x640).
-    "wide": dict(w=1200, h=400, x=64, prompt=(100, 15), name=(176, 66), role=(212, 20), typing=(256, 20), rule=300,
+    "wide": dict(w=1200, h=400, x=64, prompt=(100, 17), name=(176, 84), role=(220, 25), typing=(267, 23), rule=310,
                  caption=(64, 352, "start", 13), sky=(540, 0, 700)),
-    "compact": dict(w=640, h=560, x=36, prompt=(64, 14), name=(128, 48), role=(160, 17), typing=(196, 16), rule=226,
+    "compact": dict(w=640, h=560, x=36, prompt=(64, 16), name=(128, 60), role=(169, 22), typing=(207, 20), rule=238,
                     caption=(36, 538, "start", 12), sky=(0, 232, 640)),
 }
 
@@ -148,7 +161,7 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
   <rect width="{W}" height="{H}" fill="{BG}"/>
   <g stroke="{GRID}" stroke-width="1" opacity="0.5">{grid}</g>
   {art}
-  <g shape-rendering="crispEdges">{rangoli}</g>
+  <g class="rangoli-pulse" shape-rendering="crispEdges">{rangoli}</g>
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{BORDER}"/>
 <text x="{x}" y="{L["prompt"][0]}" font-family="{MONO}" font-size="{L["prompt"][1]}" fill="{MUTED}"><tspan fill="{CYAN}">~/</tspan>{esc(login)} <tspan fill="{FAINT}">$</tspan> whoami</text>
@@ -165,6 +178,9 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
 {style_block(body + 'class="m "')}
 <style>
 {type_css}
+@keyframes rangoliPulse {{ 0%, 100% {{ opacity: .78; }} 50% {{ opacity: 1; }} }}
+.rangoli-pulse {{ animation: rangoliPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }}
+@media (prefers-reduced-motion: reduce) {{ .rangoli-pulse {{ animation: none; }} }}
 </style>
 <defs>
   <linearGradient id="skyfade" {fade}</linearGradient>
