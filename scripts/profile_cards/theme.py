@@ -109,7 +109,9 @@ def stamp_text(generated_at: str) -> str:
 
 
 def card(width: int, height: int, body: str, title: str, label: str, desc: str, stamp: str | None = None) -> str:
-    """Wrap card content in the shared frame: panel, hairline border, header row."""
+    """Wrap generated metrics in the shared pixel-rangoli frame and accessible SVG text."""
+    accents = (CYAN, SAFFRON, VIOLET, BLUE)
+    accent = accents[sum(ord(c) for c in label) % len(accents)]
     footer = ""
     if stamp:
         footer = (
@@ -121,7 +123,15 @@ def card(width: int, height: int, body: str, title: str, label: str, desc: str, 
 <desc id="desc">{esc(desc)}</desc>
 {style_block(body + footer)}
 <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="{RADIUS}" fill="{PANEL}" stroke="{BORDER}"/>
+<rect x="1" y="1" width="{width - 2}" height="3" rx="1.5" fill="{accent}" opacity="0.9"/>
+<g shape-rendering="crispEdges" opacity="0.95">
+  <rect x="8" y="8" width="4" height="4" fill="{SAFFRON}"/><rect x="12" y="8" width="4" height="4" fill="{CYAN}"/>
+  <rect x="{width - 16}" y="8" width="4" height="4" fill="{VIOLET}"/><rect x="{width - 12}" y="8" width="4" height="4" fill="{SAFFRON}"/>
+  <rect x="8" y="{height - 16}" width="4" height="4" fill="{BLUE}"/><rect x="12" y="{height - 12}" width="4" height="4" fill="{VIOLET}"/>
+  <rect x="{width - 12}" y="{height - 16}" width="4" height="4" fill="{CYAN}"/><rect x="{width - 16}" y="{height - 12}" width="4" height="4" fill="{SAFFRON}"/>
+</g>
 <text x="{PAD}" y="{PAD + 12}" class="head">{esc(label)}</text>
+<rect x="{PAD}" y="{PAD + 20}" width="36" height="2" fill="{accent}"/>
 {body}
 {footer}
 </svg>

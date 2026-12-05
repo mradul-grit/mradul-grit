@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .theme import BORDER, CARD_W, CYAN, SANS, PAD, PANEL_HI, TEXT, VIOLET, WIDE_W, card, esc
+from .theme import BORDER, CARD_W, CYAN, BLUE, SAFFRON, SANS, PAD, PANEL_HI, TEXT, VIOLET, WIDE_W, card, esc
 
 CHIP_H, CHAR = 26, 7.4  # chip height; average IBM Plex Sans advance at 13px
 
@@ -14,8 +14,8 @@ def _chips(x: float, y: float, items: list[str], max_x: float, accent: str) -> t
         if cx + w > max_x and cx > x:
             cx, cy = x, cy + CHIP_H + 8
         out.append(
-            f'<rect x="{cx:.1f}" y="{cy}" width="{w:.1f}" height="{CHIP_H}" rx="6" fill="{PANEL_HI}" stroke="{BORDER}"/>'
-            f'<rect x="{cx + 8:.1f}" y="{cy + CHIP_H / 2 - 2}" width="4" height="4" rx="1" fill="{accent}"/>'
+            f'<rect x="{cx:.1f}" y="{cy}" width="{w:.1f}" height="{CHIP_H}" rx="4" fill="{PANEL_HI}" stroke="{BORDER}"/>'
+            f'<rect x="{cx + 8:.1f}" y="{cy + CHIP_H / 2 - 2}" width="4" height="4" fill="{accent}"/>'
             f'<text x="{cx + 17:.1f}" y="{cy + 17}" font-family="{SANS}" font-size="13" fill="{TEXT}">{esc(item)}</text>'
         )
         cx += w + 8
@@ -25,13 +25,16 @@ def _chips(x: float, y: float, items: list[str], max_x: float, accent: str) -> t
 def render(groups: list[dict], compact: bool = False) -> str:
     width = CARD_W if compact else WIDE_W
     body, y = [], 52
+    accents = (CYAN, SAFFRON, VIOLET, BLUE)
     for i, g in enumerate(groups):
-        accent = CYAN if i % 2 == 0 else VIOLET
+        accent = accents[i % len(accents)]
         if compact:
-            body.append(f'<text x="{PAD}" y="{y + 12}" class="t muted" font-size="12">{esc(g["area"])}</text>')
+            body.append(f'<rect x="{PAD}" y="{y + 4}" width="5" height="5" fill="{accent}" shape-rendering="crispEdges"/>')
+            body.append(f'<text x="{PAD + 12}" y="{y + 12}" class="t muted" font-size="12">{esc(g["area"])}</text>')
             chips, bottom = _chips(PAD, y + 20, g["items"], width - PAD, accent)
         else:
-            body.append(f'<text x="{PAD}" y="{y + 16}" class="t muted" font-size="13">{esc(g["area"])}</text>')
+            body.append(f'<rect x="{PAD}" y="{y + 5}" width="6" height="6" fill="{accent}" shape-rendering="crispEdges"/>')
+            body.append(f'<text x="{PAD + 14}" y="{y + 16}" class="t muted" font-size="13">{esc(g["area"])}</text>')
             chips, bottom = _chips(PAD + 130, y, g["items"], width - PAD, accent)
         body.append(chips)
         y = bottom + (14 if compact else 12)

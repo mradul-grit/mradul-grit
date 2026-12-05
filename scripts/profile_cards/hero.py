@@ -21,9 +21,9 @@ PHASE = 5.0  # seconds each phrase stays on screen
 # through <picture media="(max-width: ...)"> so text stays legible on phones.
 LAYOUTS = {
     # sky = (x, y, width) of the skyline image; its aspect ratio is fixed by the render (1400x640).
-    "wide": dict(w=1200, h=400, x=64, prompt=(100, 15), name=(176, 66), role=(212, 20), typing=(256, 19), rule=300,
+    "wide": dict(w=1200, h=400, x=64, prompt=(100, 15), name=(176, 66), role=(212, 20), typing=(256, 20), rule=300,
                  caption=(64, 352, "start", 13), sky=(540, 0, 700)),
-    "compact": dict(w=640, h=560, x=36, prompt=(64, 14), name=(128, 48), role=(160, 17), typing=(196, 14), rule=226,
+    "compact": dict(w=640, h=560, x=36, prompt=(64, 14), name=(128, 48), role=(160, 17), typing=(196, 16), rule=226,
                     caption=(36, 538, "start", 12), sky=(0, 232, 640)),
 }
 
@@ -71,6 +71,26 @@ def _typing(phrases: list[str], x: int, y: int, size: int) -> tuple[str, str]:
     return "".join(css), "".join(groups)
 
 
+def _pixel_rangoli(x: int, y: int, cell: int = 12) -> str:
+    """Small, symmetrical rangoli medallion built from crisp color tiles."""
+    rings = {0: SAFFRON, 1: VIOLET, 2: CYAN, 3: SAFFRON, 4: BLUE}
+    tiles = []
+    for row in range(-4, 5):
+        for col in range(-4, 5):
+            radius = abs(row) + abs(col)
+            color = rings.get(radius)
+            if radius == 5 and (row == 0 or col == 0):
+                color = VIOLET
+            if radius == 6 and abs(row) == abs(col):
+                color = SAFFRON
+            if color:
+                tiles.append(
+                    f'<rect x="{x + (col + 4) * cell}" y="{y + (row + 4) * cell}" '
+                    f'width="{cell}" height="{cell}" fill="{color}"/>'
+                )
+    return '<g shape-rendering="crispEdges" opacity="0.94">' + "".join(tiles) + "</g>"
+
+
 def render(name: str, login: str, role: str, phrases: list[str], layout: str = "wide",
            skyline: bytes | None = None, caption: str | None = None) -> str:
     L = LAYOUTS[layout]
@@ -90,6 +110,7 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     if skyline and caption:
         cx, cy, anchor, csize = L["caption"]
         cap = f'<text x="{cx}" y="{cy}" text-anchor="{anchor}" font-family="{SANS}" font-size="{csize}" fill="{FAINT}">{esc(caption)}</text>'
+    rangoli = _pixel_rangoli(W - 148, 16)
     # Wide: the text column sits left, so the image fades in from the left.
     # Compact: the image sits under the text, so it fades in from the top.
     fade = ('x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stop-color="#000"/><stop offset="0.7" stop-color="#fff"/>'
@@ -98,13 +119,7 @@ def render(name: str, login: str, role: str, phrases: list[str], layout: str = "
     body = f"""<g clip-path="url(#frame)">
   <rect width="{W}" height="{H}" fill="{BG}"/>
   <g stroke="{GRID}" stroke-width="1" opacity="0.5">{grid}</g>
-  <g opacity="0.72" shape-rendering="crispEdges">
-    <path d="M{W-116} 32h16v16h16v16h-16v16h-16V64h-16V48h16z" fill="{SAFFRON}"/>
-    <path d="M{W-116} 48h16v16h-16z" fill="{VIOLET}"/>
-    <path d="M{W-132} 48h16v16h-16zM{W-84} 48h16v16h-16zM{W-116} 16h16v16h-16zM{W-116} 80h16v16h-16z" fill="{CYAN}"/>
-    <path d="M{W-148} 32h16v16h-16zM{W-68} 32h16v16h-16zM{W-148} 80h16v16h-16zM{W-68} 80h16v16h-16z" fill="{VIOLET}"/>
-    <path d="M{W-116} 112h16v16h-16zM{W-132} 128h16v16h-16zM{W-100} 128h16v16h-16zM{W-116} 144h16v16h-16z" fill="{SAFFRON}"/>
-  </g>
+  {rangoli}
   {art}
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{BORDER}"/>

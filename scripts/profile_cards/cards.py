@@ -18,8 +18,15 @@ def _stamp(data: dict) -> str:
     return stamp_text(data["generated_at"])
 
 
-def _hexagon(cx: float, cy: float, r: float) -> str:
-    pts = [(cx + r * math.cos(math.radians(60 * i - 90)), cy + r * math.sin(math.radians(60 * i - 90))) for i in range(6)]
+def _pixel_diamond(cx: float, cy: float, r: float) -> str:
+    """Stepped diamond geometry that echoes block-printed rangoli motifs."""
+    q = r * 0.32
+    pts = [
+        (cx - q, cy - r), (cx + q, cy - r), (cx + q, cy - q),
+        (cx + r, cy - q), (cx + r, cy + q), (cx + q, cy + q),
+        (cx + q, cy + r), (cx - q, cy + r), (cx - q, cy + q),
+        (cx - r, cy + q), (cx - r, cy - q), (cx - q, cy - q),
+    ]
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
@@ -187,8 +194,8 @@ def level(data: dict, prog: dict) -> str:
         f'<circle cx="{cx}" cy="{cy}" r="{r + 9}" fill="none" stroke="{PANEL_HI}" stroke-width="4"/>',
         f'<circle cx="{cx}" cy="{cy}" r="{r + 9}" fill="none" stroke="url(#ring)" stroke-width="4" stroke-linecap="round" '
         f'stroke-dasharray="{circ * frac:.1f} {circ:.1f}" transform="rotate(-90 {cx} {cy})"/>',
-        f'<polygon points="{_hexagon(cx, cy, r)}" fill="{BG}" stroke="{BORDER}" stroke-width="1.5"/>',
-        f'<polygon points="{_hexagon(cx, cy, r - 8)}" fill="none" stroke="{CYAN}" stroke-opacity="0.35"/>',
+        f'<polygon points="{_pixel_diamond(cx, cy, r)}" fill="{BG}" stroke="{BORDER}" stroke-width="1.5" shape-rendering="crispEdges"/>',
+        f'<polygon points="{_pixel_diamond(cx, cy, r - 8)}" fill="none" stroke="{CYAN}" stroke-opacity="0.55" shape-rendering="crispEdges"/>',
         f'<text x="{cx}" y="{cy - 6}" text-anchor="middle" class="t muted" font-size="11">Level</text>',
         f'<text x="{cx}" y="{cy + 22}" text-anchor="middle" class="num" font-size="30">{prog["level"]}</text>',
     ]
@@ -225,7 +232,7 @@ def achievements(data: dict, prog: dict) -> str:
         y = 72 + (i // cols) * ch
         color = TIERS[a["tier"]] if a["tier"] else LOCKED
         opacity = "1" if a["tier"] else "0.9"
-        body.append(f'<polygon points="{_hexagon(x, y, 15)}" fill="{BG}" stroke="{color}" stroke-width="1.6" opacity="{opacity}"/>')
+        body.append(f'<polygon points="{_pixel_diamond(x, y, 15)}" fill="{BG}" stroke="{color}" stroke-width="1.6" opacity="{opacity}" shape-rendering="crispEdges"/>')
         pips = {"bronze": 1, "silver": 2, "gold": 3}.get(a["tier"] or "", 0)
         for p in range(3):
             body.append(f'<circle cx="{x - 6 + p * 6}" cy="{y}" r="1.8" fill="{color if p < pips else LOCKED}"/>')

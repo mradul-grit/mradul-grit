@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import cards
-from .theme import CARD_W, PAD, PANEL_HI, card, esc, fmt_int, stamp_text
+from .theme import CARD_W, CYAN, PAD, PANEL_HI, SAFFRON, VIOLET, card, esc, fmt_int, stamp_text
 
 ENDPOINT = "https://leetcode.com/graphql"
 QUERY = """
@@ -30,7 +30,7 @@ query($u: String!) {
   }
 }
 """
-COLORS = {"Easy": "#2DD4BF", "Medium": "#FBBF24", "Hard": "#F87171"}
+COLORS = {"Easy": CYAN, "Medium": SAFFRON, "Hard": VIOLET}
 
 
 def fetch(username: str) -> dict:

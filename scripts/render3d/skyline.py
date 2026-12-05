@@ -21,9 +21,11 @@ from datetime import date, timedelta
 
 import bpy
 
-CYAN = (0.133, 0.827, 0.933)
-VIOLET = (0.655, 0.545, 0.980)
-TILE = (0.055, 0.075, 0.115)
+PEACOCK = (0.08, 0.72, 0.64)
+SAFFRON = (1.0, 0.56, 0.12)
+GULABI = (0.92, 0.22, 0.52)
+LEAF = (0.28, 0.76, 0.48)
+TILE = (0.075, 0.055, 0.14)
 WEEKS = 26  # keep in sync with SKYLINE_WEEKS in scripts/profile_cards/build.py (a test checks)
 STEP = 1.0  # grid pitch
 SIZE = 0.82  # column footprint
@@ -64,11 +66,14 @@ def build_scene(grid: list[tuple[int, int, int]]) -> None:
     cols = max(w for w, _, _ in grid) + 1
 
     tile_mat = material("tile", TILE, 0.0, 0.6)
-    # A small ramp of emissive materials: low days cyan, the busiest days violet.
+    # A festive emissive ramp: peacock teal, leaf green, saffron, then gulabi.
+    palette = (PEACOCK, LEAF, SAFFRON, GULABI)
     ramp = []
     for i in range(6):
-        t = i / 5
-        color = tuple(CYAN[k] * (1 - t) + VIOLET[k] * t for k in range(3))
+        t = i / 5 * (len(palette) - 1)
+        lo, hi = int(t), min(int(t) + 1, len(palette) - 1)
+        frac = t - lo
+        color = tuple(palette[lo][k] * (1 - frac) + palette[hi][k] * frac for k in range(3))
         ramp.append(material(f"col{i}", color, 0.12 + 0.55 * t))
 
     for week, weekday, count in grid:
@@ -108,9 +113,9 @@ def build_scene(grid: list[tuple[int, int, int]]) -> None:
     track.target, track.track_axis, track.up_axis = target, "TRACK_NEGATIVE_Z", "UP_Y"
     scene.camera = cam
 
-    # Cool key light and a faint violet rim; the emissive columns do the rest.
+    # Warm key light and a gulabi rim; the emissive columns carry the palette.
     for name, loc, energy, color in [("key", (12, -20, 30), 900, (0.75, 0.9, 1.0)),
-                                     ("rim", (-30, 14, 12), 700, VIOLET)]:
+                                     ("rim", (-30, 14, 12), 700, GULABI)]:
         light = bpy.data.lights.new(name, "AREA")
         light.energy, light.color, light.size = energy, color, 12
         ob = bpy.data.objects.new(name, light)
@@ -121,7 +126,7 @@ def build_scene(grid: list[tuple[int, int, int]]) -> None:
 
     world = bpy.data.worlds.new("world")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.01, 0.012, 0.02, 1)
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.035, 0.018, 0.065, 1)
     scene.world = world
 
 
