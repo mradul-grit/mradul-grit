@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-19 10:00 UTC",
+  "level": 6,
+  "xp": 2009,
+  "xp_rows": [
+    [
+      "contribution",
+      208,
+      624
+    ],
+    [
+      "active_day",
+      41,
+      205
+    ],
+    [
+      "pull_request",
+      27,
+      540
+    ],
+    [
+      "review",
+      0,
+      0
+    ],
+    [
+      "issue",
+      0,
+      0
+    ],
+    [
+      "public_repo",
+      13,
+      520
+    ],
+    [
+      "star",
+      12,
+      120
+    ],
+    [
+      "external_repo",
+      0,
+      0
+    ]
+  ],
+  "achievements": [
+    {
+      "key": "commits",
+      "tier": "silver",
+      "value": 338
+    },
+    {
+      "key": "streak",
+      "tier": "bronze",
+      "value": 16
+    },
+    {
+      "key": "active",
+      "tier": "bronze",
+      "value": 41
+    },
+    {
+      "key": "repos",
+      "tier": "silver",
+      "value": 13
+    },
+    {
+      "key": "polyglot",
+      "tier": "silver",
+      "value": 5
+    },
+    {
+      "key": "prs",
+      "tier": "silver",
+      "value": 27
+    },
+    {
+      "key": "reviews",
+      "tier": null,
+      "value": 0
+    },
+    {
+      "key": "oss",
+      "tier": null,
+      "value": 0
+    }
+  ],
+  "failed_cards": []
+}
